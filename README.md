@@ -18,6 +18,13 @@ https://bicheng2026.github.io/sidu-chishui-commander/
 - **内嵌背景音乐**，可一键开关。
 - **单文件、零依赖、可离线**：整个作品是一个 HTML 文件，不连任何外部服务，断网也能跑。
 
+## 界面截图
+
+![首页与沙盘态势](docs/screenshots/shot_home.png)
+![情报搜索：多来源真伪混杂](docs/screenshots/shot_intel.png)
+![关键抉择：西渡赤水河](docs/screenshots/shot_branch.png)
+![推进战局与结局复盘](docs/screenshots/shot_later.png)
+
 ## 技术栈
 
 - 原生 HTML + CSS + JavaScript（无框架、无构建步骤、无 npm 依赖）
