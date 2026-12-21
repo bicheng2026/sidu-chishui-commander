@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>四渡赤水 · 指挥官模拟（v2.0）</title>
+<title>四渡赤水 · 指挥官模拟（v3.0）</title>
 <meta name="description" content="四渡赤水·指挥官模拟：3万对40万，查真伪情报、走四渡赤水。单文件离线可玩的红色历史互动教具。">
 <meta name="author" content="冯新栋 · 广西医科大学">
 <meta property="og:title" content="四渡赤水 · 指挥官模拟（v2.0）">
@@ -248,6 +248,32 @@ button{font-family:inherit}
 #sandbox .pulse{transform-box:fill-box;transform-origin:center;animation:pulseRing 1.9s ease-out infinite}
 @keyframes pulseRing{0%{transform:scale(.55);opacity:.75}100%{transform:scale(1.75);opacity:0}}
 
+/* ---------- v3.0 新增 ---------- */
+.mode-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0 2px}
+.mode-btn{font-size:13px;border:1px solid #cdb891;background:#fff;color:var(--ink2);border-radius:10px;padding:7px 14px;cursor:pointer;transition:.15s;font-family:var(--sans)}
+.mode-btn:hover{border-color:var(--red);color:var(--red-d)}
+.mode-btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.mode-desc{font-size:12px;color:#8c7b62;min-height:18px;margin-top:2px}
+.challenge{display:none;margin:10px auto 0;max-width:540px;background:#fff3d9;border:1px dashed #c9a24a;border-radius:10px;padding:7px 14px;font-size:13px;color:#7a5a16}
+.challenge.show{display:block}
+.mode-chip{display:inline-block;font-size:12px;border:1px solid #d9a99e;color:var(--red-d);background:#fbece8;border-radius:12px;padding:1px 10px;margin-left:6px;vertical-align:middle;font-weight:400;letter-spacing:0}
+.reflect{margin-top:12px;background:#f6efe0;border-left:4px solid var(--gold);padding:9px 13px;border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.8;color:var(--ink2)}
+.reflect b{color:var(--red-d)}
+.princ{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0}
+.princ div{background:#fff8ea;border:1px solid #e6d5b4;border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.7;color:var(--ink2)}
+.princ b{color:var(--red-d)}
+table.stats-tb{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}
+table.stats-tb td{border:1px solid #e0d2b6;padding:5px 8px;color:var(--ink2)}
+table.stats-tb td:first-child{background:#f6efe0;color:var(--red-d);font-weight:700;width:96px}
+.think{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.9;color:var(--ink2)}
+@media (max-width:640px){.princ{grid-template-columns:1fr}}
+@media print{
+  body{background:#fff}
+  #cover,.topbar,.progress,.map-panel,.game-foot,.end-actions,.modal,.toast,.hintbar,.intel-btn,.intel-review{display:none!important}
+  #game{display:block!important;padding:0}
+  .stage-wrap{display:block}
+  .content-panel{box-shadow:none;border:1px solid #ccc;max-width:none}
+}
 @media (max-width:980px){
   .stage-wrap{flex-direction:column}
   .map-panel{flex:none;position:static;width:100%}
@@ -280,7 +306,14 @@ button{font-family:inherit}
     <h1>四渡赤水</h1>
     <div class="cover-sub">指挥官模拟</div>
     <p class="cover-lead">40 万敌军四面合围，3 万红军绝境求生。<br>你是红军指挥官：查真伪情报，走四渡赤水，在每一个生死关口做出抉择。</p>
-    <div class="cover-chips"><span>真伪情报甄别</span><span>沙盘实时推演</span><span>史实对照复盘</span></div>
+    <div class="cover-chips"><span>真伪情报甄别</span><span>沙盘实时推演</span><span>史实对照复盘</span><span>三档指挥难度</span></div>
+    <div class="mode-row" id="modeRow" role="group" aria-label="选择指挥难度">
+      <button type="button" class="mode-btn" data-mode="cadet" onclick="pickMode('cadet')">见习指挥</button>
+      <button type="button" class="mode-btn on" data-mode="std" onclick="pickMode('std')">沙盘推演</button>
+      <button type="button" class="mode-btn" data-mode="iron" onclick="pickMode('iron')">铁血长征</button>
+    </div>
+    <div class="mode-desc" id="modeDesc"></div>
+    <div class="challenge" id="challenge" role="status"></div>
     <div class="cover-btns">
       <button type="button" class="btn big" onclick="startGame()">开始指挥</button>
       <button type="button" class="btn ghost big hidden" id="continueBtn" onclick="continueGame()">继续上局</button>
@@ -290,7 +323,7 @@ button{font-family:inherit}
       <button type="button" class="linkbtn" onclick="openHelp()">玩法说明</button>
     </div>
     <div><div class="cover-meta" id="coverMeta">已解锁结局 0 / 5</div></div>
-    <div class="cover-foot">广西医科大学 · 冯新栋　|　单文件 · 零依赖 · 离线可玩 · v2.0</div>
+    <div class="cover-foot">广西医科大学 · 冯新栋　|　单文件 · 零依赖 · 离线可玩 · v3.0</div>
   </div>
 </div>
 
@@ -298,8 +331,8 @@ button{font-family:inherit}
 <div id="game" class="hidden">
   <header class="topbar">
     <div class="brand">
-      <div class="brand-title">四渡赤水 · 指挥官模拟 <span class="ver">v2.0</span></div>
-      <div class="brand-sub">长征精神 · 沙盘推演 · 史实复盘</div>
+      <div class="brand-title">四渡赤水 · 指挥官模拟 <span class="ver">v3.0</span></div>
+      <div class="brand-sub">长征精神 · 沙盘推演 · 史实复盘<span class="mode-chip" id="modeTag">沙盘推演</span></div>
     </div>
     <div class="hud" aria-label="指挥资源">
       <div class="hud-item"><span class="hud-k">兵力</span><b id="hTroops">3.00万</b></div>
@@ -334,7 +367,7 @@ button{font-family:inherit}
     <div class="content-panel" id="content"></div>
   </div>
 
-  <div class="game-foot">键盘：<span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> 选择 · <span class="kbd">I</span> 侦察 · <span class="kbd">Enter</span> 继续 · <span class="kbd">Esc</span> 关闭弹窗　|　自动存档　|　v2.0</div>
+  <div class="game-foot">键盘：<span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> 选择 · <span class="kbd">I</span> 侦察 · <span class="kbd">Enter</span> 继续 · <span class="kbd">Esc</span> 关闭弹窗　|　自动存档　|　v3.0</div>
 </div>
 
 <!-- ============ 情报弹窗 ============ -->
@@ -365,6 +398,26 @@ button{font-family:inherit}
       <div class="tl-item"><b>1935.3.31</b><span class="ev">南渡乌江</span><p>红军南渡乌江，兵锋直逼贵阳，把敌军主力甩在乌江以北。</p></div>
       <div class="tl-item"><b>1935.4—5</b><span class="ev">兵临贵阳 · 巧渡金沙江</span><p>红军佯攻贵阳，调出滇军，随即西进云南；5 月 3—9 日从皎平渡等处巧渡金沙江，彻底跳出几十万敌军的围追堵截。</p></div>
     </div>
+    <h4>战例档案</h4>
+    <table class="stats-tb">
+      <tr><td>兵力对比</td><td>中央红军约 3 万余人，国民党军约 40 万人，实力悬殊</td></tr>
+      <tr><td>时间跨度</td><td>1935 年 1 月至 5 月，历时三个多月</td></tr>
+      <tr><td>转战范围</td><td>川、黔、滇三省边境，赤水河两岸往返四渡</td></tr>
+      <tr><td>核心打法</td><td>走与打结合、声东击西、敌变我变，以机动争取主动</td></tr>
+    </table>
+    <h4>用兵的四个关键词</h4>
+    <div class="princ">
+      <div><b>实事求是</b>：从战场实际判断敌情，不拿原定计划硬套现实。</div>
+      <div><b>灵活机动</b>：打不赢就走，走得快、走得巧，在运动中寻机歼敌。</div>
+      <div><b>出奇制胜</b>：以佯动调动敌人，示形于西而实藏于东。</div>
+      <div><b>独立自主</b>：在复杂局面中独立判断，敢为事先，把命运握在自己手里。</div>
+    </div>
+    <h4>课堂思考题</h4>
+    <ol class="think">
+      <li>土城受挫后，为什么「及时撤出、西渡赤水」比「固守待援」更符合实事求是？</li>
+      <li>三渡赤水的佯动为什么能调动几十万敌军？「示形」与「实力」是什么关系？</li>
+      <li>如果把四渡赤水放到今天的学习与工作中，你身上的「原定计划」和「实事求是」各指什么？</li>
+    </ol>
     <h4>为什么被称为「得意之笔」</h4>
     <p style="font-size:13px;line-height:1.85;color:var(--ink2)">四渡赤水是毛泽东军事指挥艺术的经典战例。红军在兵力悬殊、情报不全的绝境中，不机械执行原定计划，而是<b>实事求是、灵活机动、出奇制胜、独立自主</b>：敌变我变，声东击西，把「走」与「打」结合起来，牢牢掌握战场主动权。它告诉我们：真正的主动权，来自从实际出发的清醒判断，而不是蛮力硬拼。</p>
     <h4>史实依据</h4>
@@ -383,7 +436,10 @@ button{font-family:inherit}
       <li><b>侦察情报：</b>每一幕可花费 <b>1 情报点</b>侦察一次，获得 3—4 条来源不同的情报，并在沙盘上标注可疑目标。做出与史实一致的抉择会 <b>+1 情报点</b>。</li>
       <li><b>情报甄别：</b>情报有真有假。每条情报会标注「来源」与「来源可靠性」（★越多越可靠），你可以点「采信」或「存疑」，立刻知道判对还是判错。甄别成绩计入结算（20 分）。</li>
       <li><b>抉择与复盘：</b>选择后先看「推演结果」和「史实真相」，再进入下一幕。全部走完后结算：战略决策 60 + 情报甄别 20 + 兵力存续 20，评 S / A / B / C / D 五档，共 5 个结局。</li>
-      <li><b>存档与分享：</b>进度自动存档，关掉页面后可从首页「继续上局」；结算页可一键复制战绩或下载战绩卡。</li>
+      <li><b>三档难度：</b>首页可选「见习指挥」（情报点 7 · 士气 75 · 失误损失较轻）、「沙盘推演」（标准）、「铁血长征」（情报点 3 · 士气 60 · 失误损失加重）。</li>
+      <li><b>甄别连对奖励：</b>同一幕情报全部甄别且全对，额外获得士气 +3。</li>
+      <li><b>存档与分享：</b>进度自动存档，关掉页面后可从首页「继续上局」；结算页可一键复制战绩（带挑战链接）或下载战绩卡；打开别人分享的挑战链接，首页会显示对方战绩。</li>
+      <li><b>打印与键盘：</b>结算页可用浏览器「打印」得到干净的文字版战报；<span class="kbd">M</span> 开关音乐，<span class="kbd">Esc</span> 关闭任意弹窗。</li>
       <li><b>键盘：</b><span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> 选择选项，<span class="kbd">I</span> 侦察情报，<span class="kbd">Enter</span> 继续，<span class="kbd">Esc</span> 关闭弹窗。</li>
     </ol>
     <div class="modal-foot"><span></span><button type="button" class="btn" onclick="closeHelp()">明白了</button></div>
@@ -420,11 +476,22 @@ var ORDER = ['D','C','B','A','S'];
 var RANK_TITLE = { S:'用兵如神', A:'大将之风', B:'稳健指挥', C:'险中求胜', D:'纸上谈兵' };
 var ENDINGS_META = { end_perfect:'神级指挥', end_good:'突围成功', end_pyrrhic:'惨胜突围', end_bad:'功亏一篑', end_wipe:'全军覆没' };
 var ACH_DEF = [
-  { id:'all_hist',  name:'全对通关' },
-  { id:'intel_ace', name:'情报之神' },
-  { id:'no_intel',  name:'盲打王' },
-  { id:'perf',      name:'用兵如神' }
+  { id:'all_hist',    name:'全对通关' },
+  { id:'intel_ace',   name:'情报之神' },
+  { id:'no_intel',    name:'盲打王' },
+  { id:'perf',        name:'用兵如神' },
+  { id:'perfect_100', name:'满分神算' },
+  { id:'iron_s',      name:'铁血名将' },
+  { id:'blind_s',     name:'无声胜有声' },
+  { id:'collector',   name:'结局全览' }
 ];
+/* 指挥难度 */
+var MODES = {
+  cadet: { id:'cadet', name:'见习指挥', intel:7, morale:75, troopPenalty:0.75, desc:'情报点 7 · 士气 75 · 失误损失较轻（适合课堂演示）' },
+  std:   { id:'std',   name:'沙盘推演', intel:5, morale:70, troopPenalty:1,    desc:'标准难度：情报点 5 · 士气 70 · 失误按常规结算' },
+  iron:  { id:'iron',  name:'铁血长征', intel:3, morale:60, troopPenalty:1.4,  desc:'情报点 3 · 士气 60 · 失误损失加重，考验真本事' }
+};
+var mode = 'std';
 var ACH_NAME = {}; ACH_DEF.forEach(function(a){ ACH_NAME[a.id]=a.name; });
 
 /* ---------- 场景 ---------- */
@@ -779,14 +846,17 @@ var intelPool = {
 
 /* ---------- 运行时状态 ---------- */
 function freshState(){
-  return { troops:30000, morale:70, intel:5, hist:0, path:[], traveled:[], marks:[], seen:[], judgements:[], searched:false, scene:'start' };
+  var M = MODES[mode] || MODES.std;
+  return { mode:M.id, troops:30000, morale:M.morale, intel:M.intel, hist:0, path:[], traveled:[], marks:[], seen:[], judgements:[], searched:false, searches:0, bonus:[], scene:'start' };
 }
 var state = freshState();
 var currentId = 'start';
 var curIntel = [];
 var resultLock = false;
 var lastResult = null;
-var settings = { sfx:true };
+var settings = { sfx:true, mode:'std' };
+var challenge = null;
+var lastFocus = null;
 var bgm = document.getElementById('bgm');
 var bgmOn = false;
 var AC = null;
@@ -806,6 +876,7 @@ function sfx(kind){
     else if(kind === 'right') seq = [[660,0,.08],[880,.08,.14]];
     else if(kind === 'wrong') seq = [[220,0,.13],[160,.13,.2]];
     else if(kind === 'win') seq = [[523,0,.11],[659,.11,.11],[784,.22,.12],[1047,.34,.35]];
+    else if(kind === 'rank') seq = [[523,0,.09],[659,.09,.09],[784,.18,.1],[1047,.28,.14],[1319,.44,.22],[1568,.68,.5]];
     else seq = [[196,0,.24],[147,.24,.42]];
     seq.forEach(function(n){
       var o = AC.createOscillator(), g = AC.createGain();
@@ -840,12 +911,33 @@ function getMeta(){
 }
 
 /* ---------- 封面 / 进入游戏 ---------- */
+function setModeUI(){
+  var btns = document.querySelectorAll('.mode-btn');
+  for(var i = 0; i < btns.length; i++) btns[i].classList.toggle('on', btns[i].getAttribute('data-mode') === mode);
+  var d = $('modeDesc'); if(d && MODES[mode]) d.textContent = MODES[mode].desc;
+  var tc = $('modeTag'); if(tc && MODES[mode]) tc.textContent = MODES[mode].name;
+  var ch = $('challenge');
+  if(ch){
+    if(challenge){
+      ch.textContent = '挑战：有指挥官在「' + challenge.mode + '」模式下以 ' + challenge.rank + ' 级 ' + challenge.score + ' 分完成突围 —— 你能超过吗？';
+      ch.classList.add('show');
+    } else ch.classList.remove('show');
+  }
+}
+function pickMode(id){
+  if(!MODES[id]) return;
+  mode = id; settings.mode = id;
+  sset(K_SET, settings);
+  setModeUI();
+  sfx('click');
+}
 function refreshCover(){
   var m = getMeta();
-  var txt = '已解锁结局 ' + m.unlocked.length + ' / 5';
+  var txt = '已解锁结局 ' + m.unlocked.length + ' / 5 · 成就 ' + m.ach.length + ' / ' + ACH_DEF.length;
   if(m.best > 0) txt += ' · 最高分 ' + m.best;
   if(m.plays > 0) txt += ' · 已指挥 ' + m.plays + ' 次';
   $('coverMeta').textContent = txt;
+  setModeUI();
   var sv = sget(K_SAVE);
   var hasSave = !!(sv && sv.state && sv.scene && scenes[sv.scene] && scenes[sv.scene].type !== 'ending');
   $('continueBtn').classList.toggle('hidden', !hasSave);
@@ -859,6 +951,7 @@ function showCover(){
 function startGame(){
   state = freshState();
   sdel(K_SAVE);
+  setModeUI();
   $('cover').classList.add('hidden');
   $('game').classList.remove('hidden');
   resultLock = false;
@@ -872,6 +965,8 @@ function continueGame(){
   var base = freshState();
   for(var k in base){ if(sv.state[k] === undefined) sv.state[k] = base[k]; }
   state = sv.state;
+  if(state.mode && MODES[state.mode]) mode = state.mode;
+  setModeUI();
   $('cover').classList.add('hidden');
   $('game').classList.remove('hidden');
   resultLock = false;
@@ -1012,6 +1107,7 @@ function gotoScene(id){
     if(!last || last[0] !== s.pos[0] || last[1] !== s.pos[1]) state.traveled.push(s.pos);
   }
   $('sceneDate').textContent = s.date || '';
+  var mtag = $('modeTag'); if(mtag && MODES[state.mode]) mtag.textContent = MODES[state.mode].name;
   updateSandbox(s.board);
   updateHUD();
   updateProgress();
@@ -1069,12 +1165,15 @@ function choose(i){
   var d = ch.delta || (ch.fatal ? { troops: -15000, morale: -35, intel: 0 }
               : (ch.hist ? { troops: -400, morale: 5, intel: 1 }
               : { troops: -2500, morale: -12, intel: 0 }));
-  state.troops = Math.max(800, state.troops + (d.troops || 0));
+  var M = MODES[state.mode] || MODES.std;
+  var dt = d.troops || 0;
+  if(dt < 0) dt = -Math.round(-dt * (M.troopPenalty || 1) / 100) * 100;
+  state.troops = Math.max(800, state.troops + dt);
   state.morale = Math.max(0, Math.min(100, state.morale + (d.morale || 0)));
   state.intel = Math.max(0, Math.min(9, state.intel + (d.intel || 0)));
 
   var nx = (typeof ch.goto === 'function') ? ch.goto() : ch.goto;
-  var chips = deltaChip('兵力', d.troops) + deltaChip('士气', d.morale) + deltaChip('情报点', d.intel);
+  var chips = deltaChip('兵力', dt) + deltaChip('士气', d.morale) + deltaChip('情报点', d.intel);
 
   $('content').innerHTML =
     '<span class="badge">' + (ch.act || '决策') + '</span>' +
@@ -1118,6 +1217,7 @@ function doIntelSearch(){
   if(state.intel <= 0){ toast('情报点已用尽 —— 凭手头情报判断吧'); return; }
   state.intel--;
   state.searched = true;
+  state.searches = (state.searches || 0) + 1;
   updateHUD();
   var picks = (intelPool[currentId] || []).slice(0, 4);
   curIntel = picks;
@@ -1129,6 +1229,17 @@ function doIntelSearch(){
   renderEvent(scenes[currentId]);
   openIntelModal();
   sfx('click');
+}
+function showModal(id){
+  lastFocus = document.activeElement;
+  $(id).classList.add('show');
+  var f = $(id).querySelector('.modal-box button');
+  if(f){ try{ f.focus(); }catch(e){} }
+}
+function hideModal(id){
+  $(id).classList.remove('show');
+  if(lastFocus && lastFocus.focus){ try{ lastFocus.focus(); }catch(e){} }
+  lastFocus = null;
 }
 function openIntelModal(){
   var picks = curIntel;
@@ -1147,7 +1258,7 @@ function openIntelModal(){
   });
   $('intelList').innerHTML = html || '<div class="intel-item">本阶段暂无新增情报。</div>';
   $('intelStats').textContent = statsText();
-  $('intelModal').classList.add('show');
+  showModal('intelModal');
 }
 function judgeIntel(k, guess){
   var p = curIntel[k];
@@ -1158,10 +1269,23 @@ function judgeIntel(k, guess){
   var row = document.querySelector('.intel-item[data-k="' + k + '"] .judge-row');
   if(row) row.innerHTML = judgedHtml(state.judgements[state.judgements.length - 1]);
   $('intelStats').textContent = statsText();
+  if(curIntel.length >= 2 && !(state.bonus || []).some(function(x){ return x === currentId; })){
+    var allJ = curIntel.every(function(p){
+      var x = state.judgements.filter(function(y){ return y.t === p.t; })[0];
+      return x && x.correct;
+    });
+    if(allJ){
+      state.bonus = state.bonus || [];
+      state.bonus.push(currentId);
+      state.morale = Math.min(100, state.morale + 3);
+      updateHUD();
+      setTimeout(function(){ toast('本幕情报全部判对：士气 +3'); }, 350);
+    }
+  }
   sset(K_SAVE, { state: state, scene: currentId });
   sfx(correct ? 'right' : 'wrong');
 }
-function closeIntel(){ $('intelModal').classList.remove('show'); }
+function closeIntel(){ hideModal('intelModal'); }
 
 /* ---------- 结算 ---------- */
 function endingFor(){
@@ -1175,7 +1299,7 @@ function computeResult(endId){
   var j = state.judgements;
   var jr = j.filter(function(x){ return x.correct; }).length;
   var s2 = j.length ? Math.round(jr / j.length * 20) : 0;
-  var s3 = Math.round(Math.min(1, state.troops / 30000) * 20);
+  var s3 = Math.round(Math.min(1, state.troops / 27600) * 20);
   var total = s1 + s2 + s3;
   var rank = total >= 88 ? 'S' : total >= 74 ? 'A' : total >= 58 ? 'B' : total >= 42 ? 'C' : 'D';
   var cap = endId === 'end_wipe' ? 'D' : endId === 'end_bad' ? 'C' : endId === 'end_pyrrhic' ? 'B' : 'S';
@@ -1186,9 +1310,10 @@ function computeResult(endId){
 function finishEnding(s){
   sdel(K_SAVE);
   var res = computeResult(currentId);
+  var md = MODES[state.mode] || MODES.std;
   lastResult = {
     id: currentId, title: s.title, badge: s.badge, rank: res.rank, rankTitle: res.rankTitle,
-    total: res.total, s1: res.s1, s2: res.s2, s3: res.s3, hist: res.hist,
+    total: res.total, s1: res.s1, s2: res.s2, s3: res.s3, hist: res.hist, mode: md.name,
     jTotal: state.judgements.length, jRight: res.jRight, troops: state.troops, capped: res.capped
   };
   var meta = getMeta();
@@ -1201,8 +1326,13 @@ function finishEnding(s){
   if(state.judgements.length >= 3 && res.jRight === state.judgements.length) unlockAch('intel_ace');
   if(state.judgements.length === 0 && (currentId === 'end_perfect' || currentId === 'end_good')) unlockAch('no_intel');
   if(res.rank === 'S' && currentId === 'end_perfect') unlockAch('perf');
+  if(res.total >= 100) unlockAch('perfect_100');
+  if(state.mode === 'iron' && res.rank === 'S') unlockAch('iron_s');
+  if((state.searches || 0) === 0 && (res.rank === 'S' || res.rank === 'A') && (currentId === 'end_perfect' || currentId === 'end_good')) unlockAch('blind_s');
+  if(meta.unlocked.length >= 5) unlockAch('collector');
   sset(K_META, meta);
-  sfx((currentId === 'end_perfect' || currentId === 'end_good') ? 'win' : 'lose');
+  if((res.rank === 'S' || res.rank === 'A') && (currentId === 'end_perfect' || currentId === 'end_good')) sfx('rank');
+  else sfx((currentId === 'end_perfect' || currentId === 'end_good') ? 'win' : 'lose');
   $('content').innerHTML = endingHtml(s, res, newAch);
 }
 
@@ -1251,10 +1381,11 @@ function endingHtml(s, res, newAch){
         '<div class="srow"><span>战略决策</span><div class="sbar"><i style="width:' + (res.s1 / 60 * 100) + '%"></i></div><b>' + res.s1 + '/60</b></div>' +
         '<div class="srow"><span>情报甄别</span><div class="sbar"><i style="width:' + (res.s2 / 20 * 100) + '%"></i></div><b>' + res.s2 + '/20</b></div>' +
         '<div class="srow"><span>兵力存续</span><div class="sbar"><i style="width:' + (res.s3 / 20 * 100) + '%"></i></div><b>' + res.s3 + '/20</b></div>' +
-        '<div class="score-sub">复刻史实决策 ' + res.hist + '/6 · 剩余兵力约 ' + (state.troops / 10000).toFixed(2) + ' 万 · 士气 ' + state.morale + '</div>' +
+        '<div class="score-sub">复刻史实决策 ' + res.hist + '/6 · 剩余兵力约 ' + (state.troops / 10000).toFixed(2) + ' 万 · 士气 ' + state.morale + ' · 模式：' + ((MODES[state.mode] || MODES.std).name) + '</div>' +
       '</div>' +
     '</div>' +
     '<div class="col2">' + left + right + '</div>' +
+    reflectHtml(res) +
     '<div class="spirit"><b>历史真相：</b>' + s.intel + '<br><b>长征精神：</b>' + spiritText + '</div>' +
     intelReview +
     '<div class="collection"><div class="coll-h">结局图鉴（' + m.unlocked.length + '/5）</div><div class="chips">' + endChips + '</div>' +
@@ -1270,6 +1401,15 @@ function endingHtml(s, res, newAch){
     '</div></div>';
 }
 
+function reflectHtml(res){
+  var off = null, steps = state.path.length;
+  state.path.forEach(function(p){ if(!p.hist && !off) off = p; });
+  var msg;
+  if(!steps) msg = '本局尚未做出抉择。';
+  else if(!off) msg = '本局 ' + steps + ' 个决策全部与史实一致——你没有机械地等敌人来打，而是在每个关口都选择了当时最主动的那一步。';
+  else msg = '本局共走 ' + steps + ' 步，其中与史实一致 ' + res.hist + ' 步；最值得回看的是「' + (off.act || '') + ' · ' + off.tag + '」这一步——它偏离了历史的选择，也让你多付了学费。对照右侧的历史路线再看一遍，就明白当年为什么那样走。';
+  return '<div class="reflect"><b>复盘点评：</b>' + msg + '</div>';
+}
 function restart(){
   state = freshState();
   sdel(K_SAVE);
@@ -1284,10 +1424,10 @@ function shareText(){
   if(!r) return '';
   var url = location.href.split('?')[0].split('#')[0];
   return '我在《四渡赤水·指挥官模拟》里带 3 万红军跳出 40 万合围——\n' +
-         '结局：「' + r.title + '」\n' +
+         '结局：「' + r.title + '」（' + (r.mode || '沙盘推演') + '）\n' +
          '评级：' + r.rank + '（' + r.rankTitle + '）· ' + r.total + ' 分\n' +
          '战略决策 ' + r.hist + '/6 · 情报甄别 ' + r.jRight + '/' + r.jTotal + ' · 剩余兵力约 ' + (r.troops / 10000).toFixed(2) + ' 万\n' +
-         '来试试你能不能走出四渡赤水：' + url;
+         '来试试你能不能走出四渡赤水：' + url + '?from=share&r=' + r.rank + '&s=' + r.total + '&m=' + (state.mode || 'std');
 }
 function copyResult(){
   var txt = shareText();
@@ -1329,18 +1469,23 @@ function downloadCard(){
     x.fillStyle = '#3a342c'; x.font = 'bold 30px "Microsoft YaHei",sans-serif';
     x.fillText('得分 ' + r.total + ' / 100', 450, 622);
     x.font = '25px "Microsoft YaHei",sans-serif'; x.fillStyle = '#4a3f33';
-    x.fillText('结局：' + r.title + '（' + r.badge + '）', 450, 706);
-    x.fillText('战略决策 ' + r.hist + '/6　·　情报甄别 ' + r.jRight + '/' + r.jTotal + '　·　兵力约 ' + (r.troops / 10000).toFixed(2) + ' 万', 450, 756);
-    x.strokeStyle = '#c9b896'; x.lineWidth = 2; x.beginPath(); x.moveTo(120, 806); x.lineTo(780, 806); x.stroke();
+    x.fillText('结局：' + r.title + '（' + r.badge + '）', 450, 700);
+    x.font = '23px "Microsoft YaHei",sans-serif';
+    x.fillText('模式：' + (r.mode || '沙盘推演') + '　·　战略 ' + r.hist + '/6　·　情报 ' + r.jRight + '/' + r.jTotal + '　·　兵力 ' + (r.troops / 10000).toFixed(2) + ' 万', 450, 744);
+    x.font = '25px "Microsoft YaHei",sans-serif';
+    x.fillStyle = '#4a3f33';
+    var dnow = new Date();
+    x.fillText('指挥记录  ' + dnow.getFullYear() + '.' + (dnow.getMonth() + 1) + '.' + dnow.getDate(), 450, 792);
+    x.strokeStyle = '#c9b896'; x.lineWidth = 2; x.beginPath(); x.moveTo(120, 826); x.lineTo(780, 826); x.stroke();
     x.fillStyle = '#7d1a12'; x.font = 'italic 27px "KaiTi","SimSun",serif';
-    x.fillText('「战士双脚走天下，四渡赤水出奇兵」', 450, 866);
+    x.fillText('「战士双脚走天下，四渡赤水出奇兵」', 450, 886);
     x.fillStyle = '#5a5048'; x.font = '20px "Microsoft YaHei",sans-serif';
-    x.fillText('—— 《长征组歌》', 450, 904);
+    x.fillText('—— 《长征组歌》', 450, 922);
     x.fillStyle = '#2f5d3a'; x.font = '22px "Microsoft YaHei",sans-serif';
-    x.fillText('实事求是 · 灵活机动 · 出奇制胜 · 独立自主', 450, 980);
+    x.fillText('实事求是 · 灵活机动 · 出奇制胜 · 独立自主', 450, 992);
     x.fillStyle = '#6b5a44'; x.font = '18px "Microsoft YaHei",sans-serif';
-    x.fillText('广西医科大学 · 冯新栋', 450, 1062);
-    x.fillText('bicheng2026.github.io/sidu-chishui-commander', 450, 1094);
+    x.fillText('广西医科大学 · 冯新栋', 450, 1064);
+    x.fillText('bicheng2026.github.io/sidu-chishui-commander', 450, 1096);
     c.toBlob(function(blob){
       if(!blob){ toast('当前环境不支持生成图片，可改用「复制战绩」'); return; }
       var a = document.createElement('a');
@@ -1359,16 +1504,17 @@ function closeAllModals(){
     var e = $(id); if(e) e.classList.remove('show');
   });
 }
-function openInfo(){ $('infoModal').classList.add('show'); sfx('click'); }
-function closeInfo(){ $('infoModal').classList.remove('show'); }
-function openHelp(){ $('helpModal').classList.add('show'); sfx('click'); }
-function closeHelp(){ $('helpModal').classList.remove('show'); }
+function openInfo(){ showModal('infoModal'); sfx('click'); }
+function closeInfo(){ hideModal('infoModal'); }
+function openHelp(){ showModal('helpModal'); sfx('click'); }
+function closeHelp(){ hideModal('helpModal'); }
 
 /* ---------- 键盘操作 ---------- */
 document.addEventListener('keydown', function(e){
   if(e.key === 'Escape'){ closeAllModals(); return; }
   if($('game').classList.contains('hidden')) return;
   if($('intelModal').classList.contains('show') || $('infoModal').classList.contains('show') || $('helpModal').classList.contains('show')) return;
+  if(e.key === 'm' || e.key === 'M'){ toggleBgm(); return; }
   var cont = document.querySelector('#content .continue-btn');
   if(cont){
     if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); cont.click(); }
@@ -1388,9 +1534,21 @@ document.addEventListener('keydown', function(e){
 /* ---------- 初始化 ---------- */
 (function init(){
   var st = sget(K_SET) || {};
-  settings = { sfx: st.sfx !== false };
+  settings = { sfx: st.sfx !== false, mode: (st.mode && MODES[st.mode]) ? st.mode : 'std' };
+  mode = settings.mode;
   $('sfxBtn').textContent = '音效：' + (settings.sfx ? '开' : '关');
+  try{
+    var q = new URLSearchParams(location.search);
+    var rk = q.get('r'), sc = parseInt(q.get('s'), 10);
+    if(rk && ORDER.indexOf(rk) >= 0 && sc > 0 && sc <= 100){
+      challenge = { rank:rk, score:sc, mode:(MODES[q.get('m')] || MODES.std).name };
+    }
+  }catch(e){}
   refreshCover();
+  document.addEventListener('click', function once(){
+    document.removeEventListener('click', once);
+    if(!bgmOn && !$('game').classList.contains('hidden')) playBgm();
+  });
 })();
 </script>
 </body>
